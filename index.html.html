@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>كم نثق؟</title>
+<meta name="claude:search" content="محاكي تعليمي ببيانات وهمية يعرض ثلاثة أهداف تراقبها ثلاثة مصادر ويحسب درجة الثقة لكل هدف. فيه اختبار يقيس سرعة المستخدم ودقته بطريقتي عرض.">
+<style>:root{--bg:#f3f1ea;--fg:#1b2420;--card:#fff;color-scheme:light dark}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a16;--fg:#eef2ee;--card:#1c2822}}:root[data-theme=dark]{--bg:#111a16;--fg:#eef2ee;--card:#1c2822}
+html{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;max-width:560px;margin-inline:auto}
+canvas{width:100%;background:var(--card);border-radius:12px;touch-action:manipulation}button{font:inherit;padding:10px 14px;margin:4px 0;border:0;border-radius:8px;background:#2f6f55;color:#fff}p{line-height:1.7}</style></head><body>
+<h1>كم نثق؟</h1><p><b>المشكلة:</b> ممكن الشاشة توريك طيارة في مكان وهي مو فيه.<br><b>الفكرة:</b> نقارن كذا مصدر، ونقولك: تثق ولا لا؟ والقرار لك.<br><b>انتبه:</b> هذي لعبة تجريبية ببيانات من خيالنا، مو نظام حقيقي.<br>نواف بن فهد الربيّع · جامعة الملك سعود</p><h2>جرّب المحاكي</h2><p>عندك ثلاثة أهداف، وكل نقطة صغيرة قراءة من مصدر. <b>أخضر</b> تمام، <b>برتقالي</b> تأكد، <b>أحمر</b> لا تعتمد عليه.</p>
+<canvas id="c" width="600" height="600"></canvas><div id="b" hidden style="background:var(--card);border:3px solid #d98e04;border-radius:12px;padding:12px;line-height:1.8"><b id="bt"></b><br>وش بتسوي؟<br><button id="y">أتأكد من مصدر ثاني وأبلّغ</button> <button id="n">أمشي عليه عادي</button><div id="fb"></div></div><div id="lg" style="font-size:14px;line-height:1.8"></div>
+<div><button id="m">طريقة العرض: ألوان</button> <button id="j">خرّبها بتشويش 📡</button> <button id="t">تحدّى نفسك 🎯</button></div>
+<p id="o">جاهز؟ اضغط أي زر وشوف وش يصير.</p><p id="r"></p>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),$=i=>document.getElementById(i);
+let ac,since=0,events=[],jam=false,mode=0,T=[],start=0,round=0,res=[[],[]];
+try{const s=JSON.parse(localStorage.getItem('res'));if(s&&s.length==2)res=s}catch(e){}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function make(){const k=['ok','one','jump'].sort(()=>Math.random()-.5);if(round)k.splice(0,3,...(Math.random()<.5?['ok','ok','one']:['jump','ok','ok']).sort(()=>Math.random()-.5));
+T=k.map((kind,i)=>({kind,name:'أبج'[i],x:rnd(90,510),y:100+i*180+rnd(-30,30),vx:rnd(-6,6),hist:0,rep:[],score:0}))}
+function step(){for(const t of T){t.x+=t.vx;if(t.x<60||t.x>540)t.vx*=-1;
+let ox=0,px=t.px;if(t.kind=='jump'){t.n=(t.n||0)+1;if(t.n%2==0)ox=80;}
+const J=jam&&t===T.find(a=>a.kind=='ok');const n=t.kind=='one'?1:J?1+Math.floor(rnd(0,3)):3,z=J?70:12;t.rep=[...Array(n)].map(()=>[t.x+ox+rnd(-z,z),t.y+rnd(-z,z)]);
+t.px=t.rep.reduce((s,p)=>s+p[0],0)/n;t.py=t.rep.reduce((s,p)=>s+p[1],0)/n;
+if(px!==undefined&&Math.abs(t.px-px)>35)t.hist=6;else if(t.hist)t.hist--;
+const spread=Math.max(...t.rep.map(p=>Math.hypot(p[0]-t.px,p[1]-t.py)));if(t.kind=='ok'&&(spread>40||n<3))t.noisy=6;else if(t.noisy)t.noisy--;
+t.score=t.noisy?30:Math.round(100*(n/3)*(t.hist?.2:1))}status();draw()}
+function beep(){try{if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+function answer(ok){if(!since)return;const s=((Date.now()-since)/1000).toFixed(1);$('fb').textContent=ok?'قرار صح ✅ أخذ منك '+s+' ثانية':'خطير ❌ لا تمشي على معلومة مشكوك فيها';log((ok?'تأكد وبلّغ':'مشّاها')+' بعد '+s+' ث')}
+$('y').onclick=()=>answer(true);$('n').onclick=()=>answer(false);
+function status(){const q=T.find(t=>t.noisy);if(q){if(!since){since=Date.now();$('fb').textContent='';if(navigator.vibrate)navigator.vibrate(200);beep();log('بدا التنبيه على هدف '+q.name)}$('bt').textContent='⚠️ انتبه! شكل هدف '+q.name+' عليه تشويش من '+Math.round((Date.now()-since)/1000)+' ث'}else if(since){since=0;log('راح التنبيه')}$('b').hidden=!q}
+function log(m){events.unshift(new Date().toLocaleTimeString('en-GB')+' · '+m);events=events.slice(0,6);$('lg').innerHTML=events.join('<br>')}
+function draw(){g.clearRect(0,0,600,600);g.font='bold 24px system-ui';g.textAlign='center';
+for(const t of T){const col=t.score>70?'#2e9e5b':t.score>25?'#d98e04':'#d64541';
+g.fillStyle='#8a948e';for(const[x,y]of t.rep){g.beginPath();g.arc(x,y,5,0,7);g.fill()}
+g.strokeStyle=g.fillStyle=mode==0?col:'#4a7fc1';g.lineWidth=5;g.beginPath();g.arc(t.px,t.py,28,0,7);g.stroke();
+g.fillText((mode==0?t.name:t.name+' '+t.score+'%')+(t.noisy?' · تشويش؟':''),t.px,t.py-40)}}
+$('m').onclick=()=>{mode=1-mode;$('m').textContent='طريقة العرض: '+(mode?'أرقام':'ألوان');draw()};
+$('j').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}if(start)return;jam=!jam;$('j').textContent=jam?'وقّف التشويش':'خرّبها بتشويش 📡'};
+$('t').onclick=()=>{jam=false;$('j').textContent='خرّبها بتشويش 📡';round=1;make();step();step();start=performance.now();$('o').textContent='بسرعة! المس الهدف اللي ما تصدقه 👀'};
+c.onclick=e=>{if(!start)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)*600/b.width,y=(e.clientY-b.top)*600/b.height;
+const t=T.find(t=>Math.hypot(t.px-x,t.py-y)<70);if(!t)return;const s=(performance.now()-start)/1000,ok=t.kind!='ok';start=0;res[mode].push([s,ok]);try{localStorage.setItem('res',JSON.stringify(res))}catch(e){}
+$('o').textContent=(ok?'كفو، صبتها 👏':'لا، هذا سليم 😅')+' · '+s.toFixed(1)+' ثانية';
+show()};
+function show(){$('r').innerHTML=['ألوان','أرقام'].map((n,i)=>res[i].length?n+': '+res[i].length+' محاولات، معدلك '+(res[i].reduce((a,r)=>a+r[0],0)/res[i].length).toFixed(1)+' ث، صح '+res[i].filter(r=>r[1]).length:'').filter(Boolean).join('<br>')}
+show();make();step();setInterval(step,700);
+</script></body></html>
